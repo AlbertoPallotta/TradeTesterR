@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeTesterR 0.2.1 | Guide</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173044;background:#fff;font:17px/1.63 system-ui,"Segoe UI",sans-serif}
+header{background:#102e41;color:white;border-bottom:4px solid #39b6a4}
+header div,main{max-width:1220px;margin:auto;padding:1rem 4vw}
+header div{display:flex;align-items:center;justify-content:space-between}
+header b{font-size:1.28rem;letter-spacing:-.03em}
+header span{font-size:.82rem;letter-spacing:.1em;color:#adf1e4}
+main{display:grid;grid-template-columns:235px minmax(0,1fr);gap:4vw;padding-top:2.4rem}
+nav{position:sticky;top:1.2rem;align-self:start;max-height:92vh;overflow:auto}
+details{margin:1rem 0;border:1px solid #bdd7d8;border-radius:5px;padding:.65rem 1rem}
+summary{cursor:pointer;color:#125860;font-weight:600}
+details[open] summary{margin-bottom:1rem}
+nav ul{margin:0;padding:0;list-style:none}nav a{display:block;text-decoration:none;padding:.55rem .25rem;
+font-size:.94rem;line-height:1.35;border-bottom:1px solid #d6e5e9}
+nav>ul>li>a{color:#102e41;font-weight:700}
+article{min-width:0;overflow-wrap:anywhere;padding-bottom:5rem}
+h1,h2,h3{line-height:1.2;color:#102e41;scroll-margin-top:1.5rem}
+h1{font-size:clamp(2rem,4vw,3rem);margin:.1rem 0 1.4rem;letter-spacing:-.04em}
+h1+p{font-size:1.28rem;color:#175968}
+h2{font-size:1.75rem;margin:2.6rem 0 1.1rem;border-top:1px solid #c1d9df;padding-top:1.65rem;letter-spacing:-.025em}
+h3{margin-top:2rem;color:#13585d}
+a{color:#00696c;text-underline-offset:.18em}a:hover,a:focus{color:#9e3b13;text-decoration:underline}
+code{font: .91em/1.55 ui-monospace,Consolas,monospace;background:#edf5f5;color:#124c5a;padding:.08em .23em;border-radius:3px}
+pre{background:#102e41;color:#edfffc;padding:1rem 1.1rem;overflow:auto;border-left:5px solid #39b6a4;border-radius:5px}
+pre{font:clamp(13px,1.18vw,15px)/1.5 ui-monospace,Consolas,monospace;tab-size:2}
+pre code{font:inherit;background:none;color:inherit;padding:0}
+.sourceCode .co{color:#abc8cd}
+.sourceCode .fu,.sourceCode .kw,.sourceCode .cf{color:#77e4c9}
+.sourceCode .st,.sourceCode .dv,.sourceCode .fl,.sourceCode .cn{color:#ffda99}
+.sourceCode .op,.sourceCode .ot{color:#9ed7fd}
+table{width:100%;border-collapse:collapse;font-size:.94rem;margin:1.4rem 0}
+th,td{text-align:left;vertical-align:top;padding:.65rem .75rem;border-bottom:1px solid #cbdbde}
+th{background:#145060;color:white}th code{color:white;background:transparent}
+tbody tr:nth-child(even){background:#f3f8f9}
+@media(max-width:850px){main{display:block;padding-top:1rem}nav{position:static;max-height:none;margin-bottom:2rem}
+nav>ul>li>a{display:none}
+nav ul ul{display:flex;gap:1.25rem;overflow-x:auto}
+nav li li{flex:none}
+nav{margin-bottom:1.1rem}
+table{display:block;overflow:auto}td{min-width:8rem}}
+@media print{nav,header{display:none}main{display:block;padding:0}body{font-size:11pt}
+details>*{display:block!important}pre{white-space:pre-wrap;background:white;color:#102e41}table,pre,tr{break-inside:avoid}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><div><b>TradeTesterR</b><span>R PACKAGE &nbsp; 0.2.1</span></div></header>
+<main>
+<nav aria-label="Contents"><ul>
+<li><a href="#tradetesterr-guide" id="toc-tradetesterr-guide">TradeTesterR Guide</a>
+<ul>
+<li><a href="#1-set-position-size-and-spread" id="toc-1-set-position-size-and-spread">1. Set position size and spread</a></li>
+<li><a href="#2-prepare-the-prices" id="toc-2-prepare-the-prices">2. Prepare the prices</a></li>
+<li><a href="#3-write-the-rules" id="toc-3-write-the-rules">3. Write the rules</a></li>
+<li><a href="#4-execute-the-strategy" id="toc-4-execute-the-strategy">4. Execute the strategy</a></li>
+<li><a href="#5-inspect-the-results" id="toc-5-inspect-the-results">5. Inspect the results</a></li>
+<li><a href="#futures-stocks-and-forex" id="toc-futures-stocks-and-forex">Futures, stocks and Forex</a></li>
+<li><a href="#daily-stocks-and-yahoo-finance" id="toc-daily-stocks-and-yahoo-finance">Daily stocks and Yahoo Finance</a></li>
+<li><a href="#other-trading-rules" id="toc-other-trading-rules">Other trading rules</a></li>
+<li><a href="#data-and-execution-reference" id="toc-data-and-execution-reference">Data and execution reference</a></li>
+<li><a href="#instructions-states-and-clocks" id="toc-instructions-states-and-clocks">Instructions, states and clocks</a></li>
+<li><a href="#entry-exit-and-window-policies" id="toc-entry-exit-and-window-policies">Entry, exit and window policies</a></li>
+<li><a href="#units-and-performance" id="toc-units-and-performance">Units and performance</a></li>
+</ul></li>
+</ul></nav>
+<article>
+<h1 id="tradetesterr-guide">TradeTesterR Guide</h1>
+<p>Write your trading rules in <code>my_strat()</code>. Each rule adds a column to <code>price</code>, so you can read the signal, the order and the position size alongside the prices that generated them.</p>
+<p><strong>Moving-average crossover.</strong> Buy four futures contracts at the next open when the 20-day average crosses above the 50-day average. Exit at the next open after a reverse cross, or sooner if the 2% stop is hit.</p>
+<p>The <a href="../examples/boilerplate_futures.R">complete futures script</a> uses daily signals and 15-minute execution bars. To run it unchanged, open the script in RStudio and choose <strong>Source</strong> in a fresh session. To adapt it, change the size in step 1 and the rules in step 3.</p>
+<h2 id="1-set-position-size-and-spread">1. Set position size and spread</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>trade_size_contracts <span class="ot">&lt;-</span> <span class="dv">4</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>futures_multiplier   <span class="ot">&lt;-</span> <span class="dv">50</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>spread <span class="ot">&lt;-</span> <span class="fl">0.04</span></span></code></pre></div>
+<p>Each contract earns or loses 50 per point. Four contracts give an <code>OrderSize</code> of 200. The spread is in price units. These are assumptions for a simulated contract.</p>
+<h2 id="2-prepare-the-prices">2. Prepare the prices</h2>
+<p>Use <code>price</code> for the daily rules and <code>ask</code> for the 15-minute execution prices. Both come from the same synthetic series. The script keeps each bar's price and timestamp together and labels each day by its first bar.</p>
+<details>
+<summary>Show the R setup for the two timeframes</summary>
+
+<p>If you are copying the example into a new script, run this block before defining <code>my_strat()</code>. The complete script already includes it.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(TradeTesterR)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(xts)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(TTR)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;synthetic_oil_futures_15min.rds&quot;</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                          <span class="at">package =</span> <span class="st">&quot;TradeTesterR&quot;</span>, <span class="at">mustWork =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>price_small <span class="ot">&lt;-</span> df[, .(date, Open, High, Low, Close)]</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">setkey</span>(price_small, date)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>ask <span class="ot">&lt;-</span> <span class="fu">xts</span>(price_small[, .(Open, High, Low, Close)], <span class="at">order.by =</span> price_small<span class="sc">$</span>date)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>daily <span class="ot">&lt;-</span> <span class="fu">to.period</span>(ask, <span class="at">period =</span> <span class="st">&quot;days&quot;</span>, <span class="at">k =</span> <span class="dv">1</span>, <span class="at">indexAt =</span> <span class="st">&quot;startof&quot;</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>                   <span class="at">name =</span> <span class="cn">NULL</span>, <span class="at">drop.time =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>price <span class="ot">&lt;-</span> <span class="fu">data.table</span>(<span class="at">date =</span> <span class="fu">index</span>(daily), <span class="fu">coredata</span>(daily))</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">setkey</span>(price, date)</span></code></pre></div>
+</details>
+
+<h2 id="3-write-the-rules">3. Write the rules</h2>
+<p>Read the buy condition from left to right. The fast average is above the slow average today and was at or below it yesterday. Only the crossing day generates a buy signal.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>my_strat <span class="ot">&lt;-</span> <span class="cf">function</span>(price, <span class="at">fast_period =</span> <span class="dv">20</span>, <span class="at">slow_period =</span> <span class="dv">50</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">stop_loss_pct =</span> <span class="dv">2</span>) {</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Indicators at the daily close</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  price[, FastMA <span class="sc">:=</span> <span class="fu">SMA</span>(Close, <span class="at">n =</span> fast_period)]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  price[, SlowMA <span class="sc">:=</span> <span class="fu">SMA</span>(Close, <span class="at">n =</span> slow_period)]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  price[, PrevFastMA <span class="sc">:=</span> <span class="fu">shift</span>(FastMA, <span class="at">type =</span> <span class="st">&quot;lag&quot;</span>)]</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  price[, PrevSlowMA <span class="sc">:=</span> <span class="fu">shift</span>(SlowMA, <span class="at">type =</span> <span class="st">&quot;lag&quot;</span>)]</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Buy on a cross above. Exit on a cross below.</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  price[, BuySignal <span class="sc">:=</span> FastMA <span class="sc">&gt;</span> SlowMA <span class="sc">&amp;</span> PrevFastMA <span class="sc">&lt;=</span> PrevSlowMA]</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  price[FastMA <span class="sc">&lt;</span> SlowMA <span class="sc">&amp;</span> PrevFastMA <span class="sc">&gt;=</span> PrevSlowMA, exit_long <span class="sc">:=</span> <span class="dv">1</span>]</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Activate the order at the next daily opening.</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  price[, NextOpenTime <span class="sc">:=</span> <span class="fu">shift</span>(date, <span class="at">type =</span> <span class="st">&quot;lead&quot;</span>)]</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  price[, NextOpen <span class="sc">:=</span> <span class="fu">shift</span>(Open, <span class="at">type =</span> <span class="st">&quot;lead&quot;</span>)]</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  price[, EntryTime <span class="sc">:=</span> NextOpenTime]</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Market entry and protective stop</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  price[BuySignal <span class="sc">==</span> <span class="cn">TRUE</span>, EntryType <span class="sc">:=</span> <span class="st">&quot;Market&quot;</span>]</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  price[BuySignal <span class="sc">==</span> <span class="cn">TRUE</span>, EntryPrice <span class="sc">:=</span> NextOpen]</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  price[BuySignal <span class="sc">==</span> <span class="cn">TRUE</span>, StopLoss <span class="sc">:=</span> NextOpen <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> stop_loss_pct <span class="sc">/</span> <span class="dv">100</span>)]</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Four contracts at 50 per point give 200 per point in total.</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  price[BuySignal <span class="sc">==</span> <span class="cn">TRUE</span>, OrderSize <span class="sc">:=</span> trade_size_contracts <span class="sc">*</span> futures_multiplier]</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 4. Execute the strategy ----</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Scheduled exits use NextOpen. Long stops use the bid.</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  bid <span class="ot">&lt;-</span> ask <span class="sc">-</span> spread</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>  dat <span class="ot">&lt;-</span> <span class="fu">merge</span>(<span class="fu">mergeAskBid</span>(ask, bid), price, <span class="at">by =</span> <span class="st">&quot;date&quot;</span>, <span class="at">all.x =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">backtest</span>(dat,</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>           <span class="at">exit_fun =</span> exit_TP_SL_signal,</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>           <span class="at">AddToPosition =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>           <span class="at">CloseTradeOnOppositeSignal =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>           <span class="at">verbose =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>           <span class="at">TradeTimeLimit =</span> lubridate<span class="sc">::</span><span class="fu">weeks</span>(<span class="dv">100000</span>))</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><code>BuySignal</code> records the decision at the daily close. <code>EntryTime</code> schedules the order. <code>EntryPrice</code> supplies the next opening price for the market entry. Keep <code>NextOpen</code> out of the signal because it is unknown at the close. The stop is set from that opening.</p>
+<h2 id="4-execute-the-strategy">4. Execute the strategy</h2>
+<p>The last block of <code>my_strat()</code> constructs the bid, joins the daily instructions to the 15-minute bars and calls <code>backtest()</code>. You can leave that block unchanged when editing the trading rules.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>bt  <span class="ot">&lt;-</span> <span class="fu">my_strat</span>(price)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> bt<span class="sc">$</span>results</span></code></pre></div>
+<p>The reverse crossover closes the long through <code>exit_long</code>. Here a scheduled exit uses the ask-derived <code>NextOpen</code> and a protective stop uses the bid. The simulated spread therefore applies differently to the two exits. The example includes no commission, financing or general slippage charge.</p>
+<h2 id="5-inspect-the-results">5. Inspect the results</h2>
+<p>Type <code>res</code> in the console or open it with <code>View(res)</code> in RStudio. To see how the trades closed and how much they earned or lost, run</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(res<span class="sc">$</span>ExitReason)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(res<span class="sc">$</span>Returns)</span></code></pre></div>
+<p>With the bundled futures prices, eight trades hit the stop and one closed on the reverse crossover. The nine trades total <strong>-1,655.08</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>First trade</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signal</td>
+<td>21 March 2016, after the daily close</td>
+</tr>
+<tr>
+<td>Entry</td>
+<td>22 March at 56.88</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td><code>56.88 * (1 - 2 / 100)</code> = 55.7424</td>
+</tr>
+<tr>
+<td>Exit</td>
+<td>14 April, in the 15-minute bar beginning at 16:30 UTC</td>
+</tr>
+<tr>
+<td>Realised P&amp;L</td>
+<td><code>(55.7424 - 56.88) * 200</code> = <strong>-227.52</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code>OrderSize</code> already includes the multiplier. Changing four contracts to two halves this loss to 113.76 and leaves the stop price unchanged. Run the whole script again after changing the inputs. The rules write to <code>price</code> by reference, so rebuilding the table clears the previous signals.</p>
+<p>To see the first trade against both averages, run</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plotSingleTrade</span>(bt, price, <span class="at">trade_num =</span> <span class="dv">1</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">indicators =</span> <span class="fu">c</span>(<span class="st">&quot;FastMA&quot;</span>, <span class="st">&quot;SlowMA&quot;</span>))</span></code></pre></div>
+<p><strong>When a signal produces no trade</strong>, start with <code>price</code> to check the condition. Then look at <code>bt$orders</code> for the instruction and its <code>Disposition</code>. The exit ledger <code>res</code> only shows positions that had an exit. Use <code>bt$data</code> to check the execution prices.</p>
+<h2 id="futures-stocks-and-forex">Futures, stocks and Forex</h2>
+<p>The three crossover scripts use the same entry and exit rules. Set the units in the parameter block and write the calculation in the order.</p>
+<table>
+<thead>
+<tr>
+<th>Market</th>
+<th>Expression after <code>OrderSize :=</code></th>
+<th>Example long position</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../examples/boilerplate_futures.R">Futures</a></td>
+<td><code>trade_size_contracts * futures_multiplier</code></td>
+<td>Four contracts at 50 per point earn 400 on a two-point rise.</td>
+</tr>
+<tr>
+<td><a href="../examples/boilerplate_stocks.R">Stocks</a></td>
+<td><code>trade_size_shares</code></td>
+<td>100 shares earn 200 USD on a move from 50 to 52.</td>
+</tr>
+<tr>
+<td><a href="../examples/boilerplate_forex.R">Forex</a></td>
+<td><code>trade_size_lots * units_per_lot</code></td>
+<td>0.10 lot of 100,000 EUR earns 10 USD when EUR/USD moves from 1.1000 to 1.1010.</td>
+</tr>
+</tbody>
+</table>
+<p>A positive size buys. A negative size sells short. In the Forex script the quantity is in base currency and P&amp;L is in quote currency. The script does not convert account currencies or model financing or margin.</p>
+<h2 id="daily-stocks-and-yahoo-finance">Daily stocks and Yahoo Finance</h2>
+<p>Use <a href="../examples/boilerplate_stocks.R">boilerplate_stocks.R</a> for daily signals with 15-minute execution. Use <a href="../examples/yahoo_daily.R">yahoo_daily.R</a> to run the same strategy with daily execution. Both scripts start with the same synthetic stock prices. Run them separately and inspect <code>res</code> after each run.</p>
+<table>
+<thead>
+<tr>
+<th>Execution bars</th>
+<th>First stop price</th>
+<th>What the timestamp tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15 minutes</td>
+<td>114.8854</td>
+<td>The stop was reached in the bar beginning at 12:00 UTC on 8 April 2022.</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>114.8854</td>
+<td>The stop was reached on 8 April 2022. The time within the day is unknown.</td>
+</tr>
+</tbody>
+</table>
+<p>A daily bar can contain both a target and a stop. Its high and low alone cannot tell you which came first. You can keep the daily signal and use finer execution bars when the order of those events matters.</p>
+<h3 id="use-a-different-data-source">Use a different data source</h3>
+<p>For an optional free daily source, open <code>yahoo_daily.R</code> and change <code>use_yahoo &lt;- FALSE</code> to <code>use_yahoo &lt;- TRUE</code>. Run the full script with an internet connection. It requests one symbol using the existing loader.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">load_data_from_yahoo</span>(<span class="st">&quot;AAPL&quot;</span>, <span class="at">from =</span> <span class="st">&quot;2022-01-01&quot;</span>, <span class="at">to =</span> <span class="st">&quot;2025-01-01&quot;</span>)</span></code></pre></div>
+<p>Change the symbol or dates in that line. The script uses the returned OHLC prices, keeps <code>Adjusted</code> separate and assumes a spread of 0.02 for 100 shares. It does not add dividends. Check coverage, splits, missing dates and the provider's terms. Set <code>use_yahoo</code> back to <code>FALSE</code> for the offline run. No provider history is bundled.</p>
+<h2 id="other-trading-rules">Other trading rules</h2>
+<h3 id="bollinger-band-reversals">Bollinger Band reversals</h3>
+<p>In <a href="../examples/bollinger_reversal.R">bollinger_reversal.R</a>, a close through the lower band generates a buy. A close through the upper band generates a short entry. Both comparisons use today's band levels.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>price[, BuySignal <span class="sc">:=</span> Close <span class="sc">&lt;=</span> lowerBB <span class="sc">&amp;</span> PrevClose <span class="sc">&gt;</span> lowerBB]</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>price[, SellSignal <span class="sc">:=</span> Close <span class="sc">&gt;=</span> upperBB <span class="sc">&amp;</span> PrevClose <span class="sc">&lt;</span> upperBB]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>price[Close <span class="sc">&gt;</span> upperBB, exit_long <span class="sc">:=</span> <span class="dv">1</span>]</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>price[Close <span class="sc">&lt;</span> lowerBB, exit_short <span class="sc">:=</span> <span class="dv">1</span>]</span></code></pre></div>
+<p>A close above the upper band exits a long. A close below the lower band exits a short. The new entry must qualify separately. The script uses the same ask-derived <code>NextOpen</code> for both market entries and scheduled exits, so it charges no spread on a short sale at entry.</p>
+<h3 id="trend-following-limit-orders">Trend-following limit orders</h3>
+<p>In <a href="../examples/trend_limit.R">trend_limit.R</a>, the close relative to the 20-day exponential average sets the direction. Use yesterday's low as the buy limit and yesterday's high as the sell limit. The following lines from the strategy specify the long entry.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>price[BuySignal <span class="sc">==</span> <span class="cn">TRUE</span>, EntryType <span class="sc">:=</span> <span class="st">&quot;Limit&quot;</span>]</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>price[BuySignal <span class="sc">==</span> <span class="cn">TRUE</span>, EntryPrice <span class="sc">:=</span> PrevLow]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>price[BuySignal <span class="sc">==</span> <span class="cn">TRUE</span>, OrderSize <span class="sc">:=</span> trade_size_contracts <span class="sc">*</span> futures_multiplier]</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>price[BuySignal <span class="sc">==</span> <span class="cn">TRUE</span>, StopLoss <span class="sc">:=</span> PrevLow <span class="sc">-</span> stop_loss_amount <span class="sc">/</span> OrderSize]</span></code></pre></div>
+<p>Each limit is eligible for the next observed session. The long stop is <code>2000 / (4 * 50) = 10</code> points below the requested limit. The 2,000 covers the entire position. Gaps can change the realised loss. The short rule has a band exit and no fixed stop.</p>
+<p>The synthetic run generates orders on both sides, yet all 26 fills are short. Inspect <code>bt$orders</code>. Every buy becomes active during an open position (<code>ignored_holding</code>). Other limits expire untouched (<code>expired_entry_bar</code>). The last signal lacks a next opening (<code>invalid_instruction</code>).</p>
+<h3 id="partial-exits-and-parameter-search">Partial exits and parameter search</h3>
+<p><a href="../examples/boilerplate.R">boilerplate.R</a> and <a href="../examples/boilerplate2.R">boilerplate2.R</a> combine a band entry, a cash stop and two targets. With a fixed cash budget, reducing the number of contracts widens the stop distance. A percentage stop keeps the same distance at a given entry price.</p>
+<p>Inspect <code>base_price</code>, <code>bt$orders</code> and <code>res</code> before running a grid. Set <code>options(TradeTesterR.run_grids = TRUE)</code> before sourcing either script to run the parameter searches. Set it back to <code>FALSE</code> afterwards. <code>first_window</code> contains training scores and <code>isos_comparison$performance_comparison</code> shows the later tests.</p>
+<h2 id="data-and-execution-reference">Data and execution reference</h2>
+<h3 id="choosing-data-for-your-backtest">Choosing data for your backtest</h3>
+<p>The fictional futures instrument trades from 00:00 to 23:00 UTC on weekdays, with breaks over weekends, 1 January and 25 December. Each session contains 92 opening-labelled 15-minute bars from 00:00 through 22:45. The dates span 2016 through 2018. Both prices and volume are simulated. The examples treat prices as asks and subtract 0.04 for bids. The simulated stock has 26 bars from 09:00 to 15:15 UTC and EUR/USD has 96 from 00:00 to 23:45 UTC each weekday in 2022-2024. The assumed spreads are 0.02 and 0.0001 respectively. These invented schedules omit exchange holidays and daylight-saving adjustments for stocks and FX.</p>
+<p>Choose a resolution that lets you test the decisions your strategy makes. TradeTesterR accepts different bar intervals. A daily moving-average rule can use daily closes and enter at the next observed open. If a daily bar opens at 100, reaches 110 and 90, and closes at 102, both a 105 target and a 95 stop were within reach. The daily record leaves their order unknown. Finer execution bars can narrow that uncertainty while you keep your daily signal rules.</p>
+<p>The <a href="#daily-stocks-and-yahoo-finance">Yahoo Finance example</a> uses <code>tidyquant</code> for optional daily requests. Other sources may provide finer execution bars.</p>
+<p>The returned <code>open_time</code> is a UTC midnight label for the date. Do not assume the exchange opened then or that the close was available then. Establish the session times and publication times before joining sources. Keep the separate <code>Adjusted</code> column distinct from the OHLC fields. The wrapper supplies no historical bid/ask spread. Specify the quotes or spread assumption yourself.</p>
+<p>In <a href="../examples/vix_regime.R">vix_regime.R</a> the second series is a fictional volatility index. A reading released at 21:00 is available for the 23:00 decision. The join uses the most recent release by <code>DecisionTime</code>, carries it over a missing day and skips entries before the first release. The next opening is the earliest entry. This example uses no external index history.</p>
+<h3 id="partial-exits">Partial exits</h3>
+<p>The <a href="../examples/csv_demo_setup.R">scheduled example</a> uses the first 160 synthetic futures bars. Each position starts with two units. The first signal, <code>exit_long = 0.5</code>, closes half. A later <code>exit_long_2 = 1</code> closes the balance. Three entries therefore produce six rows in <code>res</code>.</p>
+<details>
+<summary>Run the scheduled partial exits in a fresh R session</summary>
+
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(TradeTesterR)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(TTR)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;csv_demo_setup.R&quot;</span>, <span class="at">package =</span> <span class="st">&quot;TradeTesterR&quot;</span>))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>bt <span class="ot">&lt;-</span> <span class="fu">backtest</span>(ex<span class="sc">$</span>dat, <span class="at">exit_fun =</span> exit_TP_SL_signal,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">CloseTradeOnOppositeSignal =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>               <span class="at">AddToPosition =</span> <span class="cn">FALSE</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> bt<span class="sc">$</span>results</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="fu">analyze_performance</span>(bt, <span class="at">initial_equity =</span> <span class="dv">10000</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="fu">plotEquityCurve</span>(bt, <span class="at">initial_equity =</span> <span class="dv">10000</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="fu">plotSingleTrade</span>(bt, ex<span class="sc">$</span>price, <span class="at">trade_num =</span> <span class="dv">1</span>, <span class="at">window_days =</span> <span class="dv">10</span>,</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>                <span class="at">indicators =</span> <span class="fu">c</span>(<span class="st">&quot;upperBB&quot;</span>, <span class="st">&quot;lowerBB&quot;</span>))</span></code></pre></div>
+</details>
+
+<p>The assumed spread is 0.04. Each signal column acts once per position, even if the condition stays true. A second 50% signal in another column would close half the balance. The same rule applies to <code>exit_short</code>. Here the bands are displayed for context and the first 19 bars are warm-up observations. The entries are scheduled independently of the bands. Annualised statistics have little meaning for such a short run.</p>
+<h3 id="fields-and-defaults">Fields and defaults</h3>
+<p>Use the fields appropriate to your strategy.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Fields and behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core prepared input</td>
+<td>Unique, nonmissing POSIXct <code>date</code>, signed <code>OrderSize</code>, and the ask/bid OHLC fields needed by the entry and exit rules (<code>Open.a</code> through <code>Close.a</code>, and <code>.b</code> counterparts). Supply both complete OHLC sides for the default workflow. Raw OHLC alone is not this execution table.</td>
+</tr>
+<tr>
+<td>Entry events</td>
+<td>Nonzero <code>OrderSize</code> emits an instruction; zero or <code>NA</code> does not. Positive size buys, negative size sells short. Do not forward-fill it across execution rows.</td>
+</tr>
+<tr>
+<td>Defaults when entire columns are absent</td>
+<td><code>EntryType</code> defaults to <code>"Market"</code>; <code>EntryTime</code> uses the next strategy boundary or execution timestamp; <code>EntryPrice</code> is derived from the appropriate ask/bid opening. These defaults do not repair missing values within an explicitly supplied column. Supply the intended threshold for a limit or stop order.</td>
+</tr>
+<tr>
+<td>Optional fixed exits</td>
+<td><code>TakeProfit</code> and <code>StopLoss</code> are price levels; omitting these columns disables the corresponding fixed bracket. <code>TradeTimeLimit</code>, signal exits and the run boundary are separate mechanisms.</td>
+</tr>
+<tr>
+<td>Conditional exit inputs</td>
+<td>Scheduled <code>exit_long</code>/<code>exit_short</code> fractions use <code>NextOpenTime</code> and a matching observed opening price in <code>NextOpen</code>. Numbered target/stop columns require their corresponding <code>_amount</code> and <code>NextOpenTime</code> fields. <code>CLOSE_CANDLES_SINCE_ENTRY</code> needs the sparse <code>NextOpen</code> clock.</td>
+</tr>
+<tr>
+<td>Optional timing controls</td>
+<td><code>EntryValidUntil</code>, <code>CancelOrder</code> and <code>end_time</code> define additional expiry/cancellation/horizon rules; see the <a href="#instructions-states-and-clocks">clock and execution conventions</a>.</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>strategy clock</strong> defines when rules become available; the <strong>execution clock</strong> contains the bars on which orders can fill. The moving-average example uses daily strategy bars and the supplied 15-minute execution bars; the clocks coincide in the supplementary scheduled example. For coarser strategy rules joined to finer bars, keep <code>NextOpenTime</code>/<code>NextOpen</code> as sparse clock markers and do not forward-fill them. Any state alignment must respect availability; finer execution bars cannot make future inputs available. The <a href="#instructions-states-and-clocks">clock and execution conventions</a> explain default expiry, same-bar assumptions and why entry instructions differ from persistent state.</p>
+<p><code>OrderSize</code> fixes the P&amp;L units: the engine computes <code>Side * (ExitPrice - EntryPrice) * abs(ExitAmount)</code> without a separate contract multiplier. The main example uses 4 × 50 = 200 price-unit exposure; the supplementary scheduled example uses two price-unit quantities. For futures, state whether the multiplier is encoded in quantity or applied once in post-processing; do not apply it twice. <code>getOrderSize(type="Futures")</code> returns contract-count arithmetic, not automatic engine multiplier or margin handling. See <a href="#units-and-performance">units and performance</a>.</p>
+<p>The crossover strategy explicitly disables opposite-signal closure; the public default is <code>TRUE</code>. <code>AddToPosition=FALSE</code> is the default, and the default time limit is four weeks from activation. The crossover uses <code>TradeTimeLimit = lubridate::weeks(100000)</code> to keep that four-week limit out of this example. The example reports realised exit P&amp;L. Unrealised drawdowns between exits are excluded. Follow <code>Order_ID</code> and remaining quantities to group partial exits into a trade.</p>
+<h3 id="reading-the-plots">Reading the plots</h3>
+<p><code>plotTrades(trades=...)</code> and <code>plotSingleTrade(trade_num=...)</code> index rows of the exit ledger. Partial exits therefore give multiple rows for one <code>Order_ID</code>, and the single-row title describes that leg's P&amp;L. In the supplementary scheduled example, <code>trade_num=1</code> displays the first half exit. To see both exits from the first order and the first exit from the next order on a chart, run <code>plotTrades(bt, ex$price, trades = 1:3, indicators = c("upperBB", "lowerBB"))</code>. Each overlay uses its own values. Read the P&amp;L in the quantity units above.</p>
+<h2 id="instructions-states-and-clocks">Instructions, states and clocks</h2>
+<p>An order instruction is an event. <code>OrderSize</code>, entry fields and attached fixed TP/SL are emitted once. The engine then copies that fixed bracket over the bars evaluated for the trade. A missing ATR on other bars is not, by itself, evidence of wrong execution.</p>
+<p>The internal <code>.align_daily_rules()</code> has a separate state allowlist. It selects the last rule with <code>AvailableAt &lt;= execution date</code> and retains it only before <code>ValidUntil</code>. Its state behaviour is a bounded backward as-of join. It never applies LOCF to <code>OrderSize</code>. It preserves the execution timestamps and rejects duplicate or overlapping rules. The fields <code>RuleTime</code> and <code>OrderRuleTime</code> identify the source observation; <code>EntryTime</code> is the actual activation/fill timestamp, and <code>ExitTime</code> is used for realised P&amp;L.</p>
+<p>Unfilled entries expire at the end of the strategy bar in which they become eligible, even when no new signal appears. A new signal creates a new instruction at its newly calculated level. Sparse <code>NextOpenTime</code> or <code>NextOpen</code> markers define the strategy clock; with neither, execution bars are the only available clock. With no supplied strategy clock, an activation between execution timestamps is eligible from the first observed opening at or after activation and expires at the following execution boundary. This fallback never extends a supplied strategy boundary or <code>EntryValidUntil</code>, and never overrides cancellation, opposite-signal closure, TTL or the run horizon. The audit retains the original activation time. Do not forward-fill these clock markers. Four-hour and weekly clocks are tested as well as daily clocks. The optional <code>EntryValidUntil</code> timestamp supplies an explicit exclusive expiry; the alignment helper sets it from <code>ValidUntil</code>. Entry expiry and <code>CancelOrder</code> never remove the fixed protection of a filled position. An instruction without any observed execution bar in its interval remains unfilled or is reported unplaced by the alignment helper.</p>
+<p>A row carrying an instruction cannot activate it before its own timestamp. For example, a scheduled exit or numbered target or stop written at 10:04 cannot take effect at 10:02. Its <code>NextOpenTime</code> must be at least 10:04. An earlier <code>OrderRuleTime</code> can record the origin of a rule. Use <code>EntryTime</code> for activation and keep engine output names such as <code>ExitPrice</code> and <code>ExitTime</code> out of strategy inputs. See <code>?backtest</code> for the reserved names.</p>
+<p><code>mergeHighLowTimes()</code> keeps the fine execution rows. It attaches an indicator at the close of a fine bar once the larger bar has ended. For example, a 15-minute close from minutes 10:00 through 10:14 can be displayed on the five-minute bar labelled 10:10. Use it from the 10:15 opening, never at 10:10. Keep <code>onlyComplete = TRUE</code> to require the final constituent at each UTC boundary. For a regular feed with gaps, the helper estimates the interval from the shortest spacing seen by the end of each larger bar. It assumes one minute for a lone initial observation. Missing observations at the start can make the inferred interval too long. Check your input grid. Later gaps cannot revise an earlier completed period. Incomplete price rows are omitted with a warning. UTC weeks start on Monday. The helper cannot infer an exchange's early close. For the synthetic 23:00 close the scripts explicitly group observed sessions with <code>to.period()</code>. The daily date label marks the first observation.</p>
+<p>A Sunday reopening can form a short strategy bar ending at midnight. A Friday order eligible on Sunday can therefore expire before Monday. Use an appropriate session clock or explicit <code>EntryValidUntil</code> if the rule should also cover Monday.</p>
+<h2 id="entry-exit-and-window-policies">Entry, exit and window policies</h2>
+<p>Market entries use a supplied price or a matched opening price. A buy stop already crossed at an eligible opening fills at ask open; a sell stop fills at bid open. A stop first touched later inside the execution bar retains the threshold-price approximation. A buy limit already marketable at an eligible opening fills at ask open at or below its limit; a sell limit uses bid open at or above its limit. Later intrabar touches retain the limit threshold. There is no general slippage, commission, liquidity, partial-entry-fill, broker rejection or margin model. The model does not infer the order of all movements within an OHLC bar.</p>
+<p>For a held long position, fixed/dynamic protective stops and targets use bid prices for both triggering and closing; for a short position, they use ask prices. An order already executable at an eligible opening uses that opening quote. This gives crossed targets opening-price improvement as well as crossed stops their available opening fill. This is the package's explicit quote-based trigger convention; live brokers and exchanges may instead use last-trade or other trigger methods. Updating a dynamic level only after a strategy bar closes remains a deliberate strategy rule. The update takes effect at its supplied <code>NextOpenTime</code>; it never applies retrospectively. A separate fixed <code>StopLoss</code>, if supplied, remains attached to its trade. An earlier intrabar stop touch is not postponed to the next opening. A position first entered intrabar cannot receive a protective exit at that same bar's earlier opening. This convention models immediate execution of an already-crossed eligible stop; it does not simulate broker acceptance or rejection.</p>
+<p>Use execution data sufficiently fine for the strategy's order sequencing. Finer bars reduce, but do not eliminate, unresolved intrabar movement; finer data cannot eliminate actual price jumps or make a new instruction effective before its inputs were available. The limit/stop entry threshold remains in <code>bt$orders$EntryPrice</code>, while <code>bt$results$EntryPrice</code> records the actual modelled fill. Fixed protective price levels are not rebased to a changed entry fill, so a monetary amount used to construct them is not a guaranteed realised loss.</p>
+<p>In single-position mode (<code>AddToPosition=FALSE</code>), entries compete while flat. The first eligible fill in chronological execution-bar order wins and cancels the other active alternatives. New entry activations while a position remains open are ignored, including while it is partially closed. Future fills cannot retrospectively remove earlier completed trades. At a shared timestamp, expiry/cancellation is processed before new activation, opening fills before touches, and an unresolved same-phase tie uses stable instruction order. The selected trade has <code>AmbiguousEntry=TRUE</code>; <code>bt$orders</code> records the other candidate IDs and the winning order. This tie rule is an assumption, not observed price chronology.</p>
+<p>A protective exit prevents re-entry on that same execution bar, including when it is priced at the opening; a new instruction on a later bar can enter. Opening-versus-touch ordering does not relax this entry restriction. Scheduled signal and boundary exits retain their existing admission rules. The legacy opposite-signal option can close at a boundary and permit the opposite entry there. An opposite signal is identified by signed nonzero size and finite activation time, independently of whether its entry price is executable: an invalid opposite entry can therefore close the current trade when this option is TRUE. Set it to FALSE to disable that behaviour, as the bundled recipes do. Public defaults remain <code>CloseTradeOnOppositeSignal=TRUE</code> and <code>AddToPosition=FALSE</code>. <code>AddToPosition=TRUE</code> evaluates overlapping entries independently, without an aggregate position or competing-entry cancellation.</p>
+<p><code>bt$orders</code> has one row per nonzero entry instruction, including runs with no fills. It records source/activation times, expiry, disposition, disposition time, winner and ambiguity. It is an instruction audit, not an exchange execution report. <code>bt$results</code> remains the exit-leg ledger and <code>bt$data</code> remains the inspection table. A strategy table still supplies at most one instruction per timestamp.</p>
+<p>If a fixed stop and target are touched in the same phase, the default <code>ambiguity="unknown"</code> records <code>AmbiguousBar=TRUE</code> and an unknown exit price. Progress messages retain the unknown. Performance analysis and charts stop until you resolve it. To assume the stop went first, explicitly pass <code>exit_args=list(ambiguity="stop_first")</code>. This choice makes no claim about the actual path. An eligible opening event precedes a later touch.</p>
+<p>Long fixed/trailing stops trigger on bid low and short stops on ask high. Fixed/dynamic targets use bid high for long and ask low for short. A trigger-side change can advance an exit and change later trade selection; its total P&amp;L effect is not bounded by one spread. These are explicit bar-based conventions, not a general broker fill model. Terminal short closes now use ask close, and terminal long closes use bid close.</p>
+<p>Scheduled signal exits use an actually observed opening timestamp and the supplied <code>NextOpen</code>, checked against that opening's ask/bid quotes. Exits are ordered by execution time and then opening before touch, before remaining quantities are calculated. An earlier protective hit therefore precedes a later scheduled signal. A valid next-session opening survives a weekend gap; an unavailable future opening cannot contribute its price beyond an exclusive run horizon. Numbered dynamic exits retain the existing remaining-fraction convention and one dynamic exit per execution bar: an opening precedes a later touch; within the same phase, later declared components replace earlier ones, with stops processed after targets. Dynamic levels before a filled trade's evaluated slice are not automatically reconstructed; this remains a limitation to inspect.</p>
+<p><code>CLOSE_CANDLES_SINCE_ENTRY=N</code> uses the <code>(N+1)</code>th nonmissing daily marker in the post-fill subset as an exclusive cutoff, preserving the existing counting convention. If that marker is beyond the data horizon, already observed TP/SL hits are still evaluated. If a position remains, it closes on the last available bar, with a distinct end reason. Ordinary full terminal exits are timestamped at the estimated bar close (median execution spacing), capped by the explicit horizon. A directly called exit function without engine terminal metadata uses the last supplied timestamp.</p>
+<p><code>TradeTimeLimit</code> is measured from scheduled entry activation, including pending time. <code>end_time</code> is an exclusive bar-selection boundary. A terminal close may be timestamped exactly at that boundary using the previous complete bar's close; the opening price at the boundary is excluded. The engine estimates duration from openings strictly before the cutoff and excludes crossing bars. A scheduled exit at the cutoff or on a bar crossing it uses no price from that excluded bar. Any remaining units close at the last permitted close. When a scheduled partial exit is admitted at the trade time limit, the balance closes at the same opening, at bid for a long or ask for a short. This also applies when the previous close shares its timestamp. Callbacks must return observed execution times or the permitted terminal boundary and conserve quantity. Missing <code>CurrentPosSize</code> is derived; supplied values are checked. Fractional-second timestamps can be represented, but median bar duration is an approximation, especially with irregular tick observations.</p>
+<p>Walk-forward runs settle positions within each window. A midnight UTC exclusive end adds no extra reporting day. Cash from the preceding bar's terminal close at that instant counts once on the preceding date. Ledger timestamps stay unchanged. Windows ending during a day can include two partial calendar days.</p>
+<h2 id="units-and-performance">Units and performance</h2>
+<p>Four contracts gaining two points each produce eight contract-points if <code>OrderSize = 4</code>. At 50 per point the cash result is 400. With the multiplier already included in <code>OrderSize = 200</code> the reported result is 400 directly.</p>
+<p>Pass the full ledger to <code>analyze_performance()</code>. Its public <code>start</code> and <code>end</code> dates are inclusive UTC days. Each realised leg contributes cash on its own exit day. The full trade contributes once to trade statistics on completion. For example, a gain of 10 on Monday and a final loss of 20 on Tuesday give Monday cash of +10 and zero closed trades. Tuesday has cash of -20 and one closed trade worth -10. A pre-truncated ledger cannot recover earlier legs. The histogram, win/loss chart and out-of-sample counts also use completed trades. If only an open remainder is present, use <code>plotCumReturns()</code> to see realised cash. The trade charts require at least one completed trade. Without <code>CurrentPosSize</code> the last supplied leg implies completion. IDs are local to each run, so keep the window identifier when combining results.</p>
+<p>Profit factor is undefined if gains and losses are both zero. Gains with no losses give infinity. Equity plots and <code>max_trade_dd</code> add simultaneous cash flows together before updating equity. Individual exit legs remain visible in <code>bt$results</code>. The daily grid starts from initial capital, includes weekends and uses 365 days per year. The volatility-target example uses 252 sessions for sizing. Supply finite balances in <code>date</code> and <code>Equity</code> and one annual rate per UTC date in <code>date</code> and <code>rate</code>. These names take precedence regardless of column order or case. For multiple POSIXct timestamps in a reporting day, the latest balance wins. Identical duplicates count once. Conflicting balances at one instant or under a date-only label need correction. If any rate magnitude exceeds one, the rate table is treated as percentages throughout.</p>
+<p>Sortino uses the root mean square of downside excess returns over the complete daily grid, including zero downside on nonnegative days. These equity statistics are based on realised P&amp;L unless a genuine equity curve is supplied; they do not measure intervening unrealised drawdowns or exposure. If equity reaches zero or becomes negative, <code>nonpositive_equity=TRUE</code> and CAGR, volatility, Sharpe and Sortino are NA. Cash P&amp;L, terminal-capital return and drawdowns remain available. This does not implement liquidation, margin or continued-trading feasibility. Irregular external equity curves and mixed/inconsistent risk-free units remain outside the demonstrated validation cases.</p>
+<p><code>optimizeStrategy()</code> accepts a strategy callback and frozen risk-free data. NULL risk-free means zero; it no longer downloads Treasury yields on every call. A legacy <code>my_strat</code> in the calling environment remains a compatibility fallback. The callback receives a copy of its window with an <code>execution_end</code> attribute. During its synchronous call, <code>backtest()</code> also inherits that exclusive end, so legacy strategies using a global full execution feed are bounded without changing their function grammar. The context restores after nested calls or errors; it does not propagate into user-created parallel workers. Custom engines must honour the attribute. Out-of-window returned trades raise an error. Empty results score zero net profit; a window with no defined selected metric fails explicitly. Equal maxima select the first grid row.</p>
+<p>The detailed result stores <code>optimize_on</code> and <code>selected_rows</code>. Both <code>compareISOS()</code> and <code>analyzeParameterStability()</code> use that selection by default. Older results default to net profit. An explicit metric override reselects the training row only. The saved test run stays the same. A grid of model names still returns the selected names in each window. Numeric stability statistics, rankings and plots require numeric parameters. A constant parameter can retain its original value on the combined chart labelled 0-1. Read that parameter from the raw table or its individual plot.</p>
+<p><code>compareISOS()</code> reports actual IS net profit even when another metric selected the parameters, counts completed trades rather than partial legs, and uses the same recorded performance calculation for OOS Sharpe. <code>NetProfit_Degradation</code> and <code>Performance_Ratio</code> now compare profit per calendar day. The old unequal-duration raw totals are retained under <code>Raw_</code> names. Missing duration metadata gives NA normalised fields. Neither normalisation nor the correlation establishes robustness or removes selection bias.</p>
+</article>
+</main>
+</body>
+</html>
